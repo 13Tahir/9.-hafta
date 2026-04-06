@@ -1,0 +1,125 @@
+### CampusConnect — Test İstekleri
+# VS Code "REST Client" eklentisi ile çalıştırın
+# Her ### bloğunun üstündeki "Send Request" butonuna tıklayın
+
+### ========== Değişkenler ==========
+@nestjs = http://localhost:3000
+@go = http://localhost:8080
+@apiKey = test-api-key-change-me
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+### ========== REST API — NestJS ==========
+
+### G1.1 — Yeni kullanıcı oluştur (201 beklenir)
+POST {{nestjs}}/api/v1/users
+Content-Type: application/json
+
+{
+  "name": "Ali Yılmaz",
+  "email": "ali@test.com",
+  "password": "123456"
+}
+
+### G1.2 — Duplicate email (409 Conflict beklenir)
+POST {{nestjs}}/api/v1/users
+Content-Type: application/json
+
+{
+  "name": "Ali 2",
+  "email": "ali@test.com",
+  "password": "654321"
+}
+
+### G1.5 — Olmayan kullanıcı (404 beklenir)
+GET {{nestjs}}/api/v1/users/99999
+
+### G2.2 — Event listesi pagination
+GET {{nestjs}}/api/v1/events?page=1&limit=5
+
+### G2.3 — Kategori filtresi
+GET {{nestjs}}/api/v1/events?category=tech&city=istanbul
+
+### G2.4 — Sıralama (tarihe göre azalan)
+GET {{nestjs}}/api/v1/events?sort=date&order=desc
+
+### G8.1 — Register
+POST {{nestjs}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@mail.com",
+  "password": "password123"
+}
+
+### G8.2 — Login (JWT token döner)
+POST {{nestjs}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "password": "password123"
+}
+
+### G8.3 — Korumalı endpoint (JWT olmadan, 401 beklenir)
+POST {{nestjs}}/api/v1/events
+Content-Type: application/json
+
+{
+  "title": "Unauthorized"
+}
+
+### G8.4 — Korumalı endpoint (JWT ile, 201 beklenir)
+POST {{nestjs}}/api/v1/events
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Authorized Event",
+  "description": "Test",
+  "category": "tech",
+  "city": "Istanbul",
+  "date": "2025-07-01",
+  "maxParticipants": 30
+}
+
+
+### ========== REST API — Go Service ==========
+
+### G6.1 — Go Analytics: En popüler event'ler
+GET {{go}}/api/v1/analytics/popular
+X-API-Key: {{apiKey}}
+
+### G6.2 — Go Analytics: Kategori dağılımı
+GET {{go}}/api/v1/analytics/categories
+X-API-Key: {{apiKey}}
+
+### G6.3 — Go Analytics: Haftalık katılım
+GET {{go}}/api/v1/analytics/weekly
+X-API-Key: {{apiKey}}
+
+### G7.1 — API Key yok (401 beklenir)
+GET {{go}}/api/v1/notifications
+
+### G7.2 — Yanlış API Key (401 beklenir)
+GET {{go}}/api/v1/notifications
+X-API-Key: wrong-key
+
+### G7.3 — Doğru API Key (200 beklenir)
+GET {{go}}/api/v1/notifications
+X-API-Key: {{apiKey}}
+
+### G5.1 — Webhook: Manuel event bildirim gönder
+POST {{go}}/api/v1/webhooks/events
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+X-Webhook-Signature: sha256=...
+
+{
+  "event": "event.created",
+  "data": {
+    "id": 1,
+    "title": "Docker Workshop",
+    "date": "2025-07-15"
+  }
+}
